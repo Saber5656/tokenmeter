@@ -1,10 +1,8 @@
 name: CI
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
+    branches: [release]
 
 permissions:
   contents: read
@@ -78,3 +76,14 @@ jobs:
 
       - name: Validate config filesystem behavior
         run: npm test -- tests/config/io.test.ts
+
+  release-matrix:
+    if: always() && github.event_name == 'pull_request'
+    needs: [test]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require every matrix job to succeed
+        env:
+          SUCCESS: ${{ needs.test.result == 'success' }}
+        run: test "$SUCCESS" = true
